@@ -18,12 +18,17 @@ export function useProgress(userId) {
   useEffect(() => {
     if (!userId) return;
     const ref = doc(db, 'users', userId);
-    getDoc(ref).then((snap) => {
-      if (snap.exists()) {
-        setProgress(snap.data());
-      }
-      setLoading(false);
-    });
+    getDoc(ref)
+      .then((snap) => {
+        if (snap.exists()) {
+          setProgress(snap.data());
+        }
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error('Firestore load error:', err);
+        setLoading(false); // unblock the UI even on error
+      });
   }, [userId]);
 
   // Write the updated progress to Firestore (fire-and-forget)
